@@ -1,0 +1,46 @@
+name: CI-CD
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Run Go Tests
+        run: |
+          cd url-shortener-go-repo/app
+          go test ./...
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        run: |
+          cd url-shortener-go-repo/infra
+          terraform init
+
+      - name: Terraform Validate
+        run: |
+          cd url-shortener-go-repo/infra
+          terraform validate
+
+      - name: Terraform Format Check
+        run: |
+          cd url-shortener-go-repo/infra
+          terraform fmt -check
